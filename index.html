@@ -35,7 +35,24 @@ button,input{font:inherit;color:inherit}
 .btn{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#ff2438,#b3121f);font-weight:600;cursor:pointer;box-shadow:0 0 0 1px rgba(255,36,56,.5),0 10px 34px rgba(255,36,56,.38);transition:transform .15s,filter .2s}
 .btn:active{transform:scale(.97);filter:brightness(.85)}
 .btn:disabled{opacity:.55;cursor:wait}
-#err{color:#ff7c88;min-height:22px;margin-bottom:auto;text-align:center;font-size:13px;max-width:340px;overflow-wrap:anywhere}
+#err{
+  position:fixed;z-index:50;left:50%;
+  bottom:calc(22px + env(safe-area-inset-bottom,0px));
+  width:min( calc(100% - 36px), 430px );
+  padding:13px 16px;text-align:center;
+  color:#ff8792;font-size:13px;line-height:1.45;
+  background:linear-gradient(145deg,rgba(20,5,8,.97),rgba(5,5,7,.98));
+  border:1px solid rgba(255,36,56,.72);border-radius:13px;
+  box-shadow:0 0 0 1px rgba(255,36,56,.12),0 8px 30px rgba(0,0,0,.6),0 0 24px rgba(255,36,56,.2);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate(-50%,18px) scale(.97);
+  transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility .28s;
+  overflow-wrap:anywhere;
+}
+#err.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
+#err.good{color:#ffd4d8;border-color:rgba(255,80,95,.5)}
+#err::before{content:"";display:block;width:26px;height:2px;margin:0 auto 7px;background:var(--red);box-shadow:0 0 12px var(--red)}
+@media(prefers-reduced-motion:reduce){#err{transition:none}}
 #app{display:flex;position:relative}
 #side{width:360px;background:var(--pn);border-right:1px solid var(--ln);display:flex;flex-direction:column;z-index:2}
 #sh{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px}
@@ -79,6 +96,20 @@ button,input{font:inherit;color:inherit}
 #app.open #side{transform:translateX(-25%);opacity:0;pointer-events:none}
 }
 @media(min-width:720px){#back{display:none}}
+
+/* REQUIEM profile, presence and media additions */
+#sh .top{gap:10px}#meBtn{display:flex;align-items:center;gap:9px;background:none;border:0;color:var(--tx);cursor:pointer}
+#meAvatar,.miniav{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#31070d;border:1px solid #8d1523;display:grid;place-items:center;flex:none}
+.presence{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 9px var(--red);display:inline-block;margin-left:5px}
+.onlinebar{padding:5px 16px;color:var(--mu);font-size:12px;border-bottom:1px solid var(--ln)}
+.it .av{position:relative;overflow:visible}.it .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}.it .av .presence{position:absolute;right:-1px;bottom:0;border:2px solid var(--pn);width:11px;height:11px}
+#composer{display:flex;gap:8px;align-items:center;flex:1;min-width:0}#tx{min-width:0}#pick{display:none}#attach,#replyCancel{border:0;background:none;color:var(--red);font-size:21px;cursor:pointer;padding:5px}
+#replybar{padding:7px 14px;background:#17090d;border-left:3px solid var(--red);font-size:12px;color:#e9aab0;display:flex;justify-content:space-between;gap:8px}
+.msgimg{display:block;max-width:min(62vw,300px);max-height:280px;border-radius:12px;margin:5px 0;object-fit:cover}.replyquote{border-left:2px solid #ff8290;padding:4px 7px;margin-bottom:6px;background:#ffffff12;font-size:12px;color:#ffd0d4;border-radius:4px}
+#profileModal{position:fixed;inset:0;z-index:40;background:#000b;display:grid;place-items:center;padding:18px}#profileCard{width:min(100%,420px);max-height:90dvh;overflow:auto;background:#0b0b10;border:1px solid #4b1720;border-radius:20px;padding:20px;box-shadow:0 15px 60px #000}
+#profileCard h2{font:600 27px var(--serif);letter-spacing:.08em;margin-bottom:14px}#profileCard label{display:block;color:var(--mu);font-size:12px;margin:10px 0 4px}#profileCard input,#profileCard textarea{width:100%;padding:11px;border:1px solid var(--ln);background:#121218;border-radius:10px;color:var(--tx)}#profileCard textarea{min-height:75px;resize:vertical}.profilehead{display:flex;align-items:center;gap:14px;margin-bottom:12px}.profilehead img,.profilehead .miniav{width:72px;height:72px;border-radius:50%;object-fit:cover}.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1;padding:11px;border-radius:10px;border:1px solid #4c1b23;background:#171015;color:var(--tx)}.actions .save{background:linear-gradient(135deg,#ff2438,#9b101e);border:0}.smallmuted{font-size:11px;color:var(--mu)}
+#onlineCount{color:var(--tx)}
+
 </style>
 </head>
 <body>
@@ -104,18 +135,19 @@ button,input{font:inherit;color:inherit}
 <div id="app" class="hidden">
   <div id="side">
     <div id="sh">
-      <div class="top"><div class="wm">RE<span class="q">Q</span>UIEM</div><button class="lnk" id="out" type="button">Çıkış</button></div>
+      <div class="top"><div class="wm">RE<span class="q">Q</span>UIEM</div><button id="meBtn" type="button"><span id="meAvatar" class="miniav">◉</span><span>Profil ⚙</span></button><button class="lnk" id="out" type="button">Çıkış</button></div>
       <input id="sr" placeholder="Ara">
     </div>
-    <div id="list"></div>
+    <div class="onlinebar"><span id="onlineCount">0 kişi çevrimiçi</span></div><div id="list"></div>
   </div>
   <div id="main">
     <canvas id="wp"></canvas>
     <div id="mh" class="gl"><button class="ic" id="back" aria-label="Geri" type="button">‹</button><div class="av" id="hav"></div><div><b id="hn"></b><small id="hs"></small></div></div>
     <div id="msgs"></div>
-    <div id="bar" class="gl"><input id="tx" placeholder="Mesaj yaz" maxlength="2000" autocomplete="off"><button id="sd" aria-label="Gönder" type="button">➤</button></div>
+    <div id="replybar" class="hidden"><span id="replyText"></span><button id="replyCancel" type="button">×</button></div><div id="bar" class="gl"><button id="attach" type="button" aria-label="Fotoğraf ekle">＋</button><input id="pick" type="file" accept="image/*"><div id="composer"><input id="tx" placeholder="Mesaj yaz" maxlength="2000" autocomplete="off"></div><button id="sd" aria-label="Gönder" type="button">➤</button></div>
   </div>
 </div>
+<div id="profileModal" class="hidden"><div id="profileCard"><h2>HESAP AYARLARI</h2><div class="profilehead"><img id="profilePreview" src="" alt="Profil fotoğrafı"><div><b id="profileTitle">Profilim</b><div class="smallmuted">REQUIEM hesabını düzenle</div><input id="avatarFile" type="file" accept="image/*"></div></div><label>Görünen ad</label><input id="setName" maxlength="32"><label>Kullanıcı adı</label><input id="setUsername" maxlength="24" placeholder="ornek_kullanici"><label>Hakkımda</label><textarea id="setAbout" maxlength="160" placeholder="Kendinden bahset..."></textarea><label>Yeni e-posta (boş bırak: değiştirme)</label><input id="setEmail" type="email" placeholder="yeni@mail.com"><label>Yeni şifre (boş bırak: değiştirme)</label><input id="setPassword" type="password" minlength="6" placeholder="En az 6 karakter"><label><input id="showLastSeen" type="checkbox" style="width:auto"> Son görülmemi göster</label><div class="actions"><button id="closeProfile" type="button">Kapat</button><button id="saveProfile" class="save" type="button">Kaydet</button></div><div class="smallmuted" style="margin-top:10px">E-posta değişikliği Supabase tarafından yeni adrese gönderilen onay bağlantısıyla tamamlanır. Şifre değişikliği yeniden doğrulama gerektirebilir.</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -123,30 +155,42 @@ const URL_='https://jtebdgykiavvlbgenuvf.supabase.co';
 const KEY_='sb_publishable_vsjrDEvfWhrfGARVEoLf2g_i7QiJRqQ';
 const $=s=>document.querySelector(s);
 const GENEL={id:null,name:'Genel Sohbet'};
-let sb,me,chat=null,mode='l',mail='',P={},seen=new Set(),unread={};
+let sb,me,chat=null,mode='l',mail='',P={},seen=new Set(),unread={},online=new Set(),presenceChannel=null,replyTo=null,pendingImage=null;
 
+let toastTimer=null;
+function notify(text,kind='error',duration=5200){
+  const el=$('#err');
+  el.textContent=text;
+  el.classList.toggle('good',kind==='good');
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),duration);
+}
 function showError(value){
   let message='';
   if(!value) message='Bilinmeyen bir hata oluştu.';
   else if(typeof value==='string') message=value;
   else message=[value.message,value.details,value.hint,value.code].filter(Boolean).join(' | ') || JSON.stringify(value);
   const translations=[
-    [/invalid login credentials/i,'E-posta veya şifre hatalı. Hesabın doğrulanmış olduğundan emin ol.'],
-    [/email not confirmed/i,'E-posta henüz doğrulanmamış. Gelen kutunu kontrol et.'],
-    [/user already registered/i,'Bu e-posta adresiyle zaten hesap var. Giriş yapmayı dene.'],
+    [/invalid login credentials/i,'Giriş başarısız. E-posta veya şifre hatalı. Şifreni kontrol et; hesabını daha önce doğrulamadıysan doğrulama kodunu yeniden iste.'],
+    [/email not confirmed/i,'E-posta henüz doğrulanmamış. Kayıt doğrulama kodunu yeniden gönder.'],
+    [/user already registered/i,'Bu e-posta ile hesap zaten var. Kayıt olma; Giriş sekmesine geç. Şifreni unuttuysan şifre yenileme kullan.'],
     [/email rate limit exceeded|rate limit/i,'Çok fazla e-posta istendi. Bir süre bekleyip tekrar dene.'],
-    [/error sending confirmation email|smtp|email.*send/i,'Doğrulama e-postası gönderilemedi. Supabase SMTP sınırını ve e-posta ayarlarını kontrol et.'],
+    [/error sending confirmation email|smtp|email.*send/i,'Doğrulama e-postası gönderilemedi. Supabase SMTP ve e-posta sağlayıcısı ayarlarını kontrol et.'],
     [/password should be at least|at least 6 characters/i,'Şifre en az 6 karakter olmalı.'],
-    [/invalid.*otp|token.*invalid|expired/i,'Kod geçersiz veya süresi dolmuş. Yeni kod iste.'],
-    [/row-level security|rls|permission denied/i,'Veritabanı izni reddedildi. SQL kurulumunu kontrol et.'],
-    [/profiles|messages|relation.*does not exist/i,'Veritabanı tabloları eksik. SQL kurulumunu yeniden kontrol et.']
+    [/invalid.*otp|token.*invalid|expired/i,'Kod geçersiz veya süresi dolmuş. Yeni doğrulama kodu iste.'],
+    [/row-level security|rls|permission denied/i,'Veritabanı izni reddedildi. Supabase SQL politikalarını kontrol et.'],
+    [/profiles|messages|relation.*does not exist/i,'Veritabanı tablosu eksik. SQL kurulumunu kontrol et.']
   ];
   const found=translations.find(([rx])=>rx.test(message));
-  $('#err').textContent=found?found[1]:'Hata: '+message;
+  notify(found?found[1]:'Hata: '+message,'error');
   console.error('Requiem error:',value);
 }
-const clearError=()=>$('#err').textContent='';
+const clearError=()=>{clearTimeout(toastTimer);$('#err').classList.remove('show','good');$('#err').textContent='';};
 const ini=c=>c.id?(c.name||'?')[0].toUpperCase():'◉';
+const profileName=id=>P[id]?.name||'Kullanıcı';
+function avatarHTML(id){const p=P[id];return p?.avatar_url?'<img src="'+p.avatar_url+'" alt="">':(profileName(id)[0]||'◉').toUpperCase();}
+function updateOnlineCount(){ $('#onlineCount').textContent=online.size+' kişi çevrimiçi'; }
 function setBusy(on){$('#go').disabled=on;$('#ok').disabled=on;$('#rs').disabled=on}
 function tab(m){
   mode=m;$('#tl').className=m==='l'?'on':'';$('#tk').className=m==='k'?'on':'';
@@ -167,7 +211,7 @@ async function resend(){
   setBusy(true);
   try{
     const {error}=await sb.auth.resend({type:'signup',email:mail});
-    if(error)showError(error);else $('#err').textContent='Yeni doğrulama kodu gönderildi. Gelen kutunu ve spam klasörünü kontrol et.';
+    if(error)showError(error);else notify('Yeni doğrulama kodu gönderildi. Gelen kutunu ve spam klasörünü kontrol et.','good');
   }catch(e){showError(e)}finally{setBusy(false)}
 }
 $('#rs').onclick=resend;
@@ -195,7 +239,7 @@ $('#go').onclick=async()=>{
       if(data.session&&data.user){await start(data.user);return}
       if(data.user){
         codeScreen();
-        $('#err').textContent='Kayıt isteği alındı. E-postana gelen doğrulama kodunu gir.';
+        notify('Kayıt isteği alındı. E-postana gelen doğrulama kodunu gir.','good',6500);
       }else{
         showError('Supabase kullanıcı bilgisi döndürmedi. Auth ayarlarını kontrol et.');
       }
@@ -209,15 +253,15 @@ $('#ok').onclick=async()=>{
   if(!mail||!token)return showError('E-posta ve doğrulama kodu gerekli.');
   setBusy(true);
   try{
-    // Supabase Confirm Signup şablonunda {{ .Token }} kullanılmalı.
-    const {data,error}=await sb.auth.verifyOtp({email:mail,token,type:'email'});
+    // Signup doğrulama kodu için Supabase verifyOtp type='signup' kullanılır.
+    const {data,error}=await sb.auth.verifyOtp({email:mail,token,type:'signup'});
     if(error){showError(error);return}
     if(data.user)await start(data.user);
     else showError('Kod kabul edildi ancak kullanıcı oturumu alınamadı. Tekrar giriş yap.');
   }catch(e){showError(e)}finally{setBusy(false)}
 };
 $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
-$('#back').onclick=()=>$('#app').classList.remove('open');
+$('#back').onclick=()=>$('#app').classList.remove('open');$('#hav').onclick=()=>{if(chat?.id)showUserProfile(chat.id)};
 $('#sr').oninput=()=>list();
 
 /* ASCII göz animasyonu — tasarım ve hareket mantığı korunmuştur. */
@@ -270,29 +314,43 @@ setInterval(()=>{if(Date.now()-lp>2600)eyes.forEach(o=>o.rnd())},1900);
 /* Sohbetler */
 async function start(u){
   me=u;
-  const {data,error}=await sb.from('profiles').select('id,name');
-  if(error){showError(error);return}
-  P={};(data||[]).forEach(p=>P[p.id]=p.name||'Kullanıcı');
+  await loadProfiles();
   $('#auth').classList.add('hidden');$('#app').classList.remove('hidden');
-  sb.channel('requiem-messages')
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>add(payload.new))
-    .subscribe(status=>{if(status==='CHANNEL_ERROR')console.error('Realtime channel error')});
-  list();open(GENEL,false);
+  subscribePresence();
+  sb.channel('requiem-messages').on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{if(payload.eventType==='INSERT')add(payload.new)}).subscribe();
+  list();open(GENEL,false);refreshMyAvatar();
 }
+async function loadProfiles(){
+ const {data,error}=await sb.from('profiles').select('id,name,username,about,avatar_url,last_seen,show_last_seen');
+ if(error){showError(error);return} P={};(data||[]).forEach(p=>P[p.id]=p);
+}
+function subscribePresence(){
+ if(presenceChannel)sb.removeChannel(presenceChannel);
+ presenceChannel=sb.channel('requiem-online',{config:{presence:{key:me.id}}});
+ presenceChannel.on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();online=new Set(Object.keys(state));updateOnlineCount();list();if(chat?.id)updateHeaderStatus();});
+ presenceChannel.subscribe(async status=>{if(status==='SUBSCRIBED'){await presenceChannel.track({user_id:me.id,online_at:new Date().toISOString()});await touchLastSeen();}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&presenceChannel)presenceChannel.track({user_id:me.id,online_at:new Date().toISOString()});});
+}
+async function touchLastSeen(){if(!me)return;await sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id);}
+function refreshMyAvatar(){const el=$('#meAvatar');const url=P[me.id]?.avatar_url;if(url){el.innerHTML='';const im=document.createElement('img');im.src=url;im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';el.appendChild(im)}else el.textContent=profileName(me.id)[0]||'◉';}
+
 function list(){
   const L=$('#list'),f=$('#sr').value.toLowerCase();L.innerHTML='';
-  [GENEL].concat(Object.keys(P).filter(i=>i!==me.id).map(i=>({id:i,name:P[i]})))
+  [GENEL].concat(Object.keys(P).filter(i=>i!==me.id).map(i=>({id:i,name:profileName(i)})))
     .filter(c=>(c.name||'').toLowerCase().includes(f)).forEach(c=>{
-      const d=document.createElement('div'),n=unread[c.id||'g'];
-      d.className='it'+(chat&&chat.id===c.id?' on':'');
-      d.innerHTML='<div class="av"></div><span></span>'+(n?'<div class="bd">'+n+'</div>':'');
-      d.children[0].textContent=ini(c);d.children[1].textContent=c.name;
+      const d=document.createElement('div'),n=unread[c.id||'g'];d.className='it'+(chat&&chat.id===c.id?' on':'');
+      const av=document.createElement('div');av.className='av';
+      if(c.id&&P[c.id]?.avatar_url){const im=document.createElement('img');im.src=P[c.id].avatar_url;av.appendChild(im)}else av.textContent=ini(c);
+      if(c.id&&online.has(c.id)){const dot=document.createElement('i');dot.className='presence';av.appendChild(dot)}
+      const label=document.createElement('span');label.textContent=c.name;
+      d.appendChild(av);d.appendChild(label);if(n){const badge=document.createElement('div');badge.className='bd';badge.textContent=n;d.appendChild(badge)}
       d.onclick=()=>open(c,true);L.appendChild(d);
-    });
+    });updateOnlineCount();
 }
+
 async function open(c,show){
   chat=c;seen=new Set();unread[c.id||'g']=0;
-  $('#hn').textContent=c.name;$('#hs').textContent=c.id?'özel mesaj':'herkes burada';$('#hav').textContent=ini(c);
+  $('#hn').textContent=c.name;$('#hav').innerHTML=c.id&&P[c.id]?.avatar_url?'<img src="'+P[c.id].avatar_url+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':ini(c);updateHeaderStatus();
   if(show)$('#app').classList.add('open');
   list();$('#msgs').innerHTML='';
   let q=sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200);
@@ -302,17 +360,19 @@ async function open(c,show){
   if(error){showError(error);return}
   (data||[]).reverse().forEach(m=>draw(m));
 }
+function updateHeaderStatus(){if(!chat)return;const p=chat.id?P[chat.id]:null;if(!chat.id){$('#hs').textContent=online.size+' kişi çevrimiçi';return;}if(online.has(chat.id)){$('#hs').innerHTML='çevrimiçi <i class="presence"></i>';}else if(p?.show_last_seen!==false&&p?.last_seen){$('#hs').textContent='son görülme: '+new Date(p.last_seen).toLocaleString('tr-TR');}else $('#hs').textContent='çevrimdışı';}
 function draw(m,anim){
   if(seen.has(m.id))return;seen.add(m.id);
-  const mine=m.sender===me.id,d=document.createElement('div');
-  d.className='b '+(mine?'me':'ot')+(anim?(mine?' burn':' n'):'');
-  if(!mine&&!chat.id){const i=document.createElement('i');i.textContent=P[m.sender]||'Kullanıcı';d.appendChild(i)}
-  d.appendChild(document.createTextNode(m.body));
-  const t=document.createElement('small');
-  t.textContent=new Date(m.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-  d.appendChild(t);
+  const mine=m.sender===me.id,d=document.createElement('div');d.className='b '+(mine?'me':'ot')+(anim?(mine?' burn':' n'):'');
+  if(!mine){const author=document.createElement('i');author.textContent=profileName(m.sender);author.style.cursor='pointer';author.onclick=()=>showUserProfile(m.sender);d.appendChild(author)}
+  if(m.reply_to){const q=document.createElement('div');q.className='replyquote';q.textContent='↪ '+(m.reply_preview||'Yanıtlanan mesaj');d.appendChild(q)}
+  if(m.body){const txt=document.createElement('div');txt.textContent=m.body;txt.innerHTML=txt.innerHTML.replace(/(@[a-zA-Z0-9_]+)/g,'<b style="color:#ff9aa4">$1</b>');d.appendChild(txt)}
+  if(m.image_url){const im=document.createElement('img');im.className='msgimg';im.src=m.image_url;im.alt='Gönderilen fotoğraf';im.loading='lazy';d.appendChild(im)}
+  const t=document.createElement('small');t.textContent=new Date(m.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});d.appendChild(t);
+  d.title='Yanıtlamak için tıkla';d.addEventListener('click',()=>{replyTo=m;$('#replyText').textContent='Yanıt: '+(m.body||'Fotoğraf');$('#replybar').classList.remove('hidden');$('#tx').focus()});
   const M=$('#msgs');M.appendChild(d);M.scrollTop=M.scrollHeight;
 }
+
 function add(m){
   const mine=m.sender===me.id;
   const here=chat&&(chat.id?((m.sender===chat.id&&m.receiver===me.id)||(mine&&m.receiver===chat.id)):m.receiver===null);
@@ -321,15 +381,47 @@ function add(m){
   if(mine||(here&&vis))return;
   const k=m.receiver===null?'g':m.sender;unread[k]=(unread[k]||0)+1;list();
 }
-async function send(){
-  const t=$('#tx').value.trim();if(!t||!chat||!me)return;
-  $('#tx').value='';$('#sd').disabled=true;
-  try{
-    const {data,error}=await sb.from('messages').insert({sender:me.id,receiver:chat.id,body:t}).select().single();
-    if(error){$('#tx').value=t;showError(error);return}
-    draw(data,1);
-  }catch(e){$('#tx').value=t;showError(e)}finally{$('#sd').disabled=false}
+
+async function showUserProfile(id){const p=P[id];if(!p)return;$('#profileModal').classList.remove('hidden');$('#profileTitle').textContent=p.name||'Kullanıcı';$('#profilePreview').src=p.avatar_url||'';$('#setName').value=p.name||'';$('#setUsername').value=p.username||'';$('#setAbout').value=p.about||'';$('#setEmail').value='';$('#setPassword').value='';$('#setEmail').disabled=true;$('#setPassword').disabled=true;$('#avatarFile').disabled=true;$('#setUsername').disabled=true;$('#setAbout').disabled=true;$('#setName').disabled=true;$('#saveProfile').classList.add('hidden');$('#showLastSeen').parentElement.classList.add('hidden');}
+function openOwnSettings(){const p=P[me.id]||{};$('#profileModal').classList.remove('hidden');$('#profileTitle').textContent='Profilim';$('#profilePreview').src=p.avatar_url||'';$('#setName').value=p.name||'';$('#setUsername').value=p.username||'';$('#setAbout').value=p.about||'';$('#setEmail').value='';$('#setPassword').value='';$('#setEmail').disabled=false;$('#setPassword').disabled=false;$('#avatarFile').disabled=false;$('#setUsername').disabled=false;$('#setAbout').disabled=false;$('#setName').disabled=false;$('#saveProfile').classList.remove('hidden');$('#showLastSeen').parentElement.classList.remove('hidden');$('#showLastSeen').checked=p.show_last_seen!==false;}
+$('#meBtn').onclick=openOwnSettings;$('#closeProfile').onclick=()=>$('#profileModal').classList.add('hidden');$('#profileModal').addEventListener('click',e=>{if(e.target.id==='profileModal')$('#profileModal').classList.add('hidden')});
+$('#avatarFile').onchange=e=>{const f=e.target.files?.[0];if(f)$('#profilePreview').src=URL.createObjectURL(f)};
+$('#saveProfile').onclick=async()=>{const btn=$('#saveProfile');btn.disabled=true;try{
+ const name=$('#setName').value.trim(),username=$('#setUsername').value.trim().toLowerCase().replace(/^@/,'');if(!name)throw new Error('Görünen ad boş olamaz.');if(username&&!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('Kullanıcı adı 3-24 karakter olmalı; yalnızca harf, rakam ve _ kullan.');
+ let avatar_url=P[me.id]?.avatar_url||null;const f=$('#avatarFile').files?.[0];if(f){if(f.size>5*1024*1024)throw new Error('Profil fotoğrafı en fazla 5 MB olabilir.');const ext=(f.name.split('.').pop()||'jpg').toLowerCase(),path=me.id+'/avatar-'+Date.now()+'.'+ext;const {error}=await sb.storage.from('requiem-media').upload(path,f,{upsert:true,contentType:f.type||'image/jpeg'});if(error)throw error;avatar_url=sb.storage.from('requiem-media').getPublicUrl(path).data.publicUrl;}
+ const patch={name,username:username||null,about:$('#setAbout').value.trim(),avatar_url,show_last_seen:$('#showLastSeen').checked,updated_at:new Date().toISOString()};const {error}=await sb.from('profiles').update(patch).eq('id',me.id);if(error)throw error;
+ const email=$('#setEmail').value.trim();if(email){const {error:e}=await sb.auth.updateUser({email});if(e)throw e;notify('E-posta değişikliği için yeni adresine gönderilen onay bağlantısına tıkla.','good',7000)}
+ const password=$('#setPassword').value;if(password){if(password.length<6)throw new Error('Yeni şifre en az 6 karakter olmalı.');const {error:e}=await sb.auth.updateUser({password});if(e)throw e;}
+ await loadProfiles();refreshMyAvatar();list();$('#profileModal').classList.add('hidden');if(!email)notify('Profilin güncellendi.','good');
+ }catch(e){showError(e)}finally{btn.disabled=false}};
+
+function botCommand(body){
+ const cmd=body.trim().toLowerCase();
+ const replies={
+  '/help':'REQUIEM BOT komutları: /help · /time · /whoami · /rules · /about',
+  '/time':'Şu an: '+new Date().toLocaleString('tr-TR'),
+  '/whoami':'Hesabın: '+profileName(me.id)+' (@'+(P[me.id]?.username||'kullanıcı adı ayarlanmamış')+')',
+  '/rules':'REQUIEM grup kuralları: Saygılı ol, spam yapma, kişisel bilgileri izinsiz paylaşma.',
+  '/about':'REQUIEM — arkadaşların için özel mesajlaşma alanı.'
+ };
+ return replies[cmd]||null;
 }
+async function send(){
+  const body=$('#tx').value.trim();if((!body&&!pendingImage)||!chat||!me)return;
+  if(body.startsWith('/')){const answer=botCommand(body);if(answer){$('#tx').value='';const d=document.createElement('div');d.className='b ot n';const title=document.createElement('i');title.textContent='REQUIEM BOT';d.appendChild(title);d.appendChild(document.createTextNode(answer));const tm=document.createElement('small');tm.textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});d.appendChild(tm);$('#msgs').appendChild(d);$('#msgs').scrollTop=$('#msgs').scrollHeight;return;}}
+
+  $('#sd').disabled=true;
+  try{
+    let image_url=null;
+    if(pendingImage){const ext=(pendingImage.name.split('.').pop()||'jpg').toLowerCase();const path=me.id+'/'+crypto.randomUUID()+'.'+ext;const {error:upErr}=await sb.storage.from('requiem-media').upload(path,pendingImage,{upsert:false,contentType:pendingImage.type||'image/jpeg'});if(upErr)throw upErr;image_url=sb.storage.from('requiem-media').getPublicUrl(path).data.publicUrl;}
+    const payload={sender:me.id,receiver:chat.id,body:body||'',image_url,reply_to:replyTo?.id||null,reply_preview:replyTo?(replyTo.body||'Fotoğraf').slice(0,140):null};
+    const {data,error}=await sb.from('messages').insert(payload).select().single();if(error)throw error;
+    $('#tx').value='';pendingImage=null;$('#pick').value='';replyTo=null;$('#replybar').classList.add('hidden');draw(data,1);
+  }catch(e){showError(e)}finally{$('#sd').disabled=false}
+}
+$('#attach').onclick=()=>$('#pick').click();
+$('#pick').onchange=e=>{pendingImage=e.target.files?.[0]||null;if(pendingImage)notify('Fotoğraf seçildi: '+pendingImage.name,'good');};
+$('#replyCancel').onclick=()=>{replyTo=null;$('#replybar').classList.add('hidden')};
 $('#sd').onclick=send;
 $('#tx').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
 
